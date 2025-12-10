@@ -1,3 +1,6 @@
+import os
+import sys
+from dotenv import load_dotenv
 import asyncio
 import logging
 from enum import Enum
@@ -12,8 +15,18 @@ from telegram.ext import Application, CommandHandler, MessageHandler, filters, C
 logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     level=logging.INFO
+    stream=sys.stdout  # Важно для Koyeb!
 )
 logger = logging.getLogger(__name__)
+
+TOKEN = os.getenv('BOT_TOKEN')
+
+if not TOKEN:
+    logger.error("❌ КРИТИЧЕСКАЯ ОШИБКА: BOT_TOKEN не найден!")
+    logger.error("Добавьте BOT_TOKEN в Environment Variables в Koyeb")
+    sys.exit(1)
+
+logger.info(f"✅ Бот запускается... Токен: {TOKEN[:10]}...")
 
 # Состояния пользователей
 class UserState(Enum):
@@ -338,8 +351,8 @@ def main():
     # Обработчик ошибок - ПРАВИЛЬНЫЙ ОТСТУП
     application.add_error_handler(error_handler)
     
-    print("Бот запущен...")
-    application.run_polling(allowed_updates=Update.ALL_TYPES)
+    logger.info("🤖 Бот запущен и ожидает сообщений...")
+    application.run_polling()
 
 if __name__ == '__main__':
     main()
